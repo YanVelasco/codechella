@@ -1,7 +1,22 @@
 services:
+  app:
+    image: yanvelasco/codechella-api:latest
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/codechella
+      SPRING_DATASOURCE_USERNAME: codechella_user
+      SPRING_DATASOURCE_PASSWORD: codechella_pwd
+      MAIL_HOST: smtp.gmail.com
+      MAIL_USER: mail_user
+      MAIL_PASSWORD: mail_pwd
+      APP_JWT_SECRET: jwt_secret
+
   mysql:
     image: mysql:8.0.36
-    env_file: ./env/mysql.env
     volumes:
       - ./mysql-data:/var/lib/mysql
     restart: unless-stopped
@@ -10,14 +25,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-
-  app:
-    image: yanvelasco/codechella-api:latest
-    env_file: ./env/app.env
-    restart: unless-stopped
-    depends_on:
-      mysql:
-        condition: service_healthy
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "true"
+      MYSQL_DATABASE: codechella
+      MYSQL_USER: codechella_user
+      MYSQL_PASSWORD: codechella_pwd
 
 volumes:
   mysql-data:
